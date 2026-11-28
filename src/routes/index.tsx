@@ -14,16 +14,20 @@ import { mediaUrl } from "@/components/online/mooc-card";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Université Références — Antananarivo" },
-      { name: "description", content: "Université Références, Antananarivo : Licence en Informatique et en Gestion, formation en anglais parlé, en présentiel et en ligne." },
+      { title: "Université Références — Site officiel · Antananarivo" },
+      { name: "description", content: "Site officiel de l'Université Références (Université Référence) à Antananarivo : Licence en Informatique et en Gestion, anglais parlé, en présentiel et en ligne. Candidature en ligne." },
       { property: "og:url", content: "https://univreference.com/" },
     ],
     links: [
       { rel: "stylesheet", href: SITE_FONTS },
       { rel: "canonical", href: "https://univreference.com/" },
     ],
-    // Fiche d'identité lue par Google (nom, logo, adresse, contact, réseaux)
-    scripts: [{ type: "application/ld+json", children: JSON.stringify(ORGANIZATION_LD) }],
+    // Fiche d'identité lue par Google (nom, logo, adresse, contact, réseaux) et nom du site
+    // affiché dans les résultats de recherche (WebSite : nom officiel + variantes tapées).
+    scripts: [
+      { type: "application/ld+json", children: JSON.stringify(ORGANIZATION_LD) },
+      { type: "application/ld+json", children: JSON.stringify(WEBSITE_LD) },
+    ],
   }),
   // Formations chargées côté serveur : elles figurent dans la page lue par Google.
   loader: () => loadHome(),
@@ -48,11 +52,30 @@ const PROGRAMS: Record<string, { level: string; parcours: string[] }> = {
   Anglais: { level: "Formation de 5 mois", parcours: ["Anglais parlé"] },
 };
 
+// Noms sous lesquels l'établissement est recherché : Google les rattache au site officiel.
+const NAME_VARIANTS = [
+  "Université Référence", "Référence Université", "Références Université", "Université Reference",
+  "Univ Référence", "University Reference", "University Références", "UR Antananarivo", "univreference",
+];
+
+const WEBSITE_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Université Références",
+  alternateName: NAME_VARIANTS,
+  url: "https://univreference.com/",
+  inLanguage: "fr",
+  publisher: { "@type": "CollegeOrUniversity", name: "Université Références", url: "https://univreference.com/" },
+};
+
 const ORGANIZATION_LD = {
   "@context": "https://schema.org",
   "@type": "CollegeOrUniversity",
+  "@id": "https://univreference.com/#universite",
   name: "Université Références",
-  alternateName: ["University Reference", "University Références", "UR"],
+  legalName: "Université Références",
+  alternateName: NAME_VARIANTS,
+  slogan: "Former aujourd'hui les compétences dont Madagascar a besoin demain.",
   url: "https://univreference.com/",
   logo: "https://univreference.com/logo-ur.jpg",
   image: "https://univreference.com/images/partage.jpg",
@@ -193,6 +216,11 @@ function Home() {
               Notre ambition : offrir un enseignement moderne, pratique et accessible, qui permet à chaque étudiant de
               développer pleinement son potentiel académique et professionnel. L'université réunit trois domaines :
               Sciences de la Société, Sciences de l’Ingénieur, Formation pratique et professionnelle.
+            </p>
+            <p className={`mt-4 text-sm leading-relaxed ${textColor}`}>
+              L'<strong>Université Références</strong> — que l'on cherche aussi sous les noms « Université Référence » ou
+              « Référence Université » — est un établissement d'enseignement supérieur d'Antananarivo. Son site officiel est
+              {" "}<strong>univreference.com</strong>.
             </p>
             <dl className="mt-10 divide-y divide-slate-200 border-y border-slate-200 dark:divide-white/10 dark:border-white/10">
               {[

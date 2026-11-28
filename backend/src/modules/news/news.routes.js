@@ -122,6 +122,17 @@ r.get('/public', asyncHandler(async (req, res) => {
   });
 }));
 
+// Plan du site (sitemap.xml) : toutes les actualités publiées et leur date de mise à jour
+r.get('/public/sitemap', asyncHandler(async (req, res) => {
+  const items = await prisma.newsArticle.findMany({
+    where: visible(new Date()),
+    select: { slug: true, publishedAt: true, updatedAt: true },
+    orderBy: { publishedAt: 'desc' },
+    take: 2000,
+  });
+  res.json(items);
+}));
+
 r.get('/public/archives', asyncHandler(async (req, res) => {
   const now = new Date();
   const page = Math.max(Number(req.query.page) || 1, 1);

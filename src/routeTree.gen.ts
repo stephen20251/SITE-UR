@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ReinitialiserMotDePasseRouteImport } from './routes/reinitialiser-mot-de-passe'
 import { Route as OnlineRouteImport } from './routes/online'
 import { Route as MotDePasseOublieRouteImport } from './routes/mot-de-passe-oublie'
@@ -120,6 +121,11 @@ import { Route as ClassroomAnneesIdRouteImport } from './routes/classroom.annees
 import { Route as ErpPlanningViewIdRouteImport } from './routes/erp.planning.view.$id'
 import { Route as ClassroomPlanningViewIdRouteImport } from './routes/classroom.planning.view.$id'
 
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReinitialiserMotDePasseRoute = ReinitialiserMotDePasseRouteImport.update({
   id: '/reinitialiser-mot-de-passe',
   path: '/reinitialiser-mot-de-passe',
@@ -690,6 +696,7 @@ export interface FileRoutesByFullPath {
   '/mot-de-passe-oublie': typeof MotDePasseOublieRoute
   '/online': typeof OnlineRouteWithChildren
   '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/actualites/$slug': typeof ActualitesSlugRoute
   '/actualites/archives': typeof ActualitesArchivesRoute
   '/classroom/actualites': typeof ClassroomActualitesRoute
@@ -799,6 +806,7 @@ export interface FileRoutesByTo {
   '/guide': typeof GuideRoute
   '/mot-de-passe-oublie': typeof MotDePasseOublieRoute
   '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/actualites/$slug': typeof ActualitesSlugRoute
   '/actualites/archives': typeof ActualitesArchivesRoute
   '/classroom/actualites': typeof ClassroomActualitesRoute
@@ -906,6 +914,7 @@ export interface FileRoutesById {
   '/mot-de-passe-oublie': typeof MotDePasseOublieRoute
   '/online': typeof OnlineRouteWithChildren
   '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/actualites/$slug': typeof ActualitesSlugRoute
   '/actualites/archives': typeof ActualitesArchivesRoute
   '/classroom/actualites': typeof ClassroomActualitesRoute
@@ -1020,6 +1029,7 @@ export interface FileRouteTypes {
     | '/mot-de-passe-oublie'
     | '/online'
     | '/reinitialiser-mot-de-passe'
+    | '/sitemap.xml'
     | '/actualites/$slug'
     | '/actualites/archives'
     | '/classroom/actualites'
@@ -1129,6 +1139,7 @@ export interface FileRouteTypes {
     | '/guide'
     | '/mot-de-passe-oublie'
     | '/reinitialiser-mot-de-passe'
+    | '/sitemap.xml'
     | '/actualites/$slug'
     | '/actualites/archives'
     | '/classroom/actualites'
@@ -1235,6 +1246,7 @@ export interface FileRouteTypes {
     | '/mot-de-passe-oublie'
     | '/online'
     | '/reinitialiser-mot-de-passe'
+    | '/sitemap.xml'
     | '/actualites/$slug'
     | '/actualites/archives'
     | '/classroom/actualites'
@@ -1348,6 +1360,7 @@ export interface RootRouteChildren {
   MotDePasseOublieRoute: typeof MotDePasseOublieRoute
   OnlineRoute: typeof OnlineRouteWithChildren
   ReinitialiserMotDePasseRoute: typeof ReinitialiserMotDePasseRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ActualitesSlugRoute: typeof ActualitesSlugRoute
   ActualitesArchivesRoute: typeof ActualitesArchivesRoute
   ActualitesIndexRoute: typeof ActualitesIndexRoute
@@ -1355,6 +1368,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reinitialiser-mot-de-passe': {
       id: '/reinitialiser-mot-de-passe'
       path: '/reinitialiser-mot-de-passe'
@@ -2429,6 +2449,7 @@ const rootRouteChildren: RootRouteChildren = {
   MotDePasseOublieRoute: MotDePasseOublieRoute,
   OnlineRoute: OnlineRouteWithChildren,
   ReinitialiserMotDePasseRoute: ReinitialiserMotDePasseRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   ActualitesSlugRoute: ActualitesSlugRoute,
   ActualitesArchivesRoute: ActualitesArchivesRoute,
   ActualitesIndexRoute: ActualitesIndexRoute,
