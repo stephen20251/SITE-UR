@@ -1,3 +1,4 @@
+import { pageSeo } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowLeft, GraduationCap, Loader2, MailCheck } from "lucide-react";
@@ -5,7 +6,7 @@ import { api, ApiError } from "@/lib/api";
 import { FIELD } from "@/components/form-fields";
 
 export const Route = createFileRoute("/mot-de-passe-oublie")({
-  head: () => ({ meta: [{ title: "Mot de passe oublié — Université Références" }] }),
+  head: () => pageSeo({ path: "/mot-de-passe-oublie", title: "Mot de passe oublié — Université Références", description: "Recevez un lien pour choisir un nouveau mot de passe.", noindex: true }),
   component: ForgotPassword,
 });
 

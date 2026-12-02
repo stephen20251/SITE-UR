@@ -1,3 +1,4 @@
+import { pageSeo } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft, BookOpen, Briefcase, CheckCircle2, ClipboardCheck, Crown, FileText, GraduationCap, Home, Lightbulb,
@@ -9,7 +10,7 @@ type Search = { role?: string };
 
 export const Route = createFileRoute("/guide")({
   validateSearch: (s: Record<string, unknown>): Search => ({ role: typeof s.role === "string" ? s.role : undefined }),
-  head: () => ({ meta: [{ title: "Guide d'utilisation — Université Références" }] }),
+  head: () => pageSeo({ path: "/guide", title: "Guide d'utilisation de la plateforme — Université Références", description: "Mode d'emploi de la plateforme de l'Université Références pour les étudiants, les parents, les enseignants et le personnel." }),
   component: GuidePage,
 });
 

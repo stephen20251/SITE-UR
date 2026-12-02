@@ -10,25 +10,26 @@ import { HomeHero } from "@/components/home-hero";
 import { CampusGallery, FaqSection, FinalCta, KeyFacts, Testimonials } from "@/components/home-sections";
 import { MentionPanel } from "@/components/mention-panel";
 import { mediaUrl } from "@/components/online/mooc-card";
+import { NAME_VARIANTS, pageSeo } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Université Références — Site officiel · Antananarivo" },
-      { name: "description", content: "Site officiel de l'Université Références (Université Référence) à Antananarivo : Licence en Informatique et en Gestion, anglais parlé, en présentiel et en ligne. Candidature en ligne." },
-      { property: "og:url", content: "https://univreference.com/" },
-    ],
-    links: [
-      { rel: "stylesheet", href: SITE_FONTS },
-      { rel: "canonical", href: "https://univreference.com/" },
-    ],
+  head: () => {
+    const seo = pageSeo({
+      path: "/",
+      title: "Université Références — Site officiel · Antananarivo, Madagascar",
+      description: "Site officiel de l'Université Références (University Référence) à Antananarivo, Madagascar : Licence en Informatique et en Gestion, anglais parlé, en présentiel et en ligne. Candidature en ligne.",
+    });
+    return {
+    meta: seo.meta,
+    links: [{ rel: "stylesheet", href: SITE_FONTS }, ...seo.links],
     // Fiche d'identité lue par Google (nom, logo, adresse, contact, réseaux) et nom du site
     // affiché dans les résultats de recherche (WebSite : nom officiel + variantes tapées).
     scripts: [
       { type: "application/ld+json", children: JSON.stringify(ORGANIZATION_LD) },
       { type: "application/ld+json", children: JSON.stringify(WEBSITE_LD) },
     ],
-  }),
+    };
+  },
   // Formations chargées côté serveur : elles figurent dans la page lue par Google.
   loader: () => loadHome(),
   component: Home,
@@ -52,12 +53,6 @@ const PROGRAMS: Record<string, { level: string; parcours: string[] }> = {
   Anglais: { level: "Formation de 5 mois", parcours: ["Anglais parlé"] },
 };
 
-// Noms sous lesquels l'établissement est recherché : Google les rattache au site officiel.
-const NAME_VARIANTS = [
-  "Université Référence", "Référence Université", "Références Université", "Université Reference",
-  "Univ Référence", "University Reference", "University Références", "UR Antananarivo", "univreference",
-];
-
 const WEBSITE_LD = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -76,6 +71,7 @@ const ORGANIZATION_LD = {
   legalName: "Université Références",
   alternateName: NAME_VARIANTS,
   slogan: "Former aujourd'hui les compétences dont Madagascar a besoin demain.",
+  areaServed: { "@type": "Country", name: "Madagascar" },
   url: "https://univreference.com/",
   logo: "https://univreference.com/logo-ur.jpg",
   image: "https://univreference.com/images/partage.jpg",
@@ -218,8 +214,9 @@ function Home() {
               Sciences de la Société, Sciences de l’Ingénieur, Formation pratique et professionnelle.
             </p>
             <p className={`mt-4 text-sm leading-relaxed ${textColor}`}>
-              L'<strong>Université Références</strong> — que l'on cherche aussi sous les noms « Université Référence » ou
-              « Référence Université » — est un établissement d'enseignement supérieur d'Antananarivo. Son site officiel est
+              L'<strong>Université Références</strong> (en anglais <strong>University Référence</strong>) — que l'on cherche
+              aussi sous les noms « Université de Référence », « Université Référence » ou « Référence Université » — est
+              un établissement d'enseignement supérieur privé d'Antananarivo, à Madagascar. Son site officiel est
               {" "}<strong>univreference.com</strong>.
             </p>
             <dl className="mt-10 divide-y divide-slate-200 border-y border-slate-200 dark:divide-white/10 dark:border-white/10">

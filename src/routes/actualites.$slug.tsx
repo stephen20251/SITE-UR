@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, CalendarDays, ExternalLink, Loader2, MapPin, Users } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
@@ -6,20 +6,63 @@ import { fmtNewsDate, fmtNewsDateTime, newsImage, type NewsArticle, type NewsSum
 import { SITE_FONTS, SitePage, UI, serif } from "@/components/site-layout";
 import { CategoryBadge, NewsCardSimple } from "@/components/news-cards";
 import { ArticleBody } from "@/components/article-body";
+import { pageSeo, plainExcerpt, SITE_NAME, SITE_URL } from "@/lib/seo";
+
+type ArticleData = { article: NewsArticle; related: NewsSummary[] };
+
+async function loadArticle(slug: string): Promise<ArticleData | null> {
+  try {
+    return await Promise.race([
+      api<ArticleData>(`/news/public/${encodeURIComponent(slug)}`, { auth: false }),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
+    ]);
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) throw notFound();
+    return null;
+  }
+}
 
 export const Route = createFileRoute("/actualites/$slug")({
-  head: () => ({
-    meta: [{ title: "Actualité — Université Références" }],
-    links: [{ rel: "stylesheet", href: SITE_FONTS }],
-  }),
+  loader: ({ params }) => loadArticle(params.slug),
+  head: ({ params, loaderData }) => {
+    const a = loaderData?.article;
+    const description = a ? plainExcerpt(a.excerpt || a.body) : "Actualité de l'Université Références, Antananarivo.";
+    const image = a ? newsImage(a.imageUrl) : null;
+    const seo = pageSeo({
+      path: `/actualites/${encodeURIComponent(params.slug)}`,
+      title: a ? `${a.title} — ${SITE_NAME}` : `Actualité — ${SITE_NAME}`,
+      description,
+      image,
+      type: "article",
+    });
+    const ld = a && {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      headline: a.title.slice(0, 110),
+      description,
+      ...(image && { image: [image] }),
+      datePublished: a.publishedAt,
+      mainEntityOfPage: `${SITE_URL}/actualites/${encodeURIComponent(a.slug)}`,
+      author: a.authors ? { "@type": "Person", name: a.authors } : { "@type": "Organization", name: SITE_NAME, url: `${SITE_URL}/` },
+      publisher: { "@type": "CollegeOrUniversity", "@id": `${SITE_URL}/#universite`, name: SITE_NAME, logo: { "@type": "ImageObject", url: `${SITE_URL}/logo-ur.jpg` } },
+    };
+    return {
+      meta: seo.meta,
+      links: [{ rel: "stylesheet", href: SITE_FONTS }, ...seo.links],
+      scripts: ld ? [{ type: "application/ld+json", children: JSON.stringify(ld) }] : [],
+    };
+  },
   component: ArticlePage,
 });
 
 function ArticlePage() {
   const { slug } = Route.useParams();
+  const initial = Route.useLoaderData();
   const query = useQuery({
     queryKey: ["news", "article", slug],
-    queryFn: () => api<{ article: NewsArticle; related: NewsSummary[] }>(`/news/public/${encodeURIComponent(slug)}`, { auth: false }),
+    queryFn: () => api<ArticleData>(`/news/public/${encodeURIComponent(slug)}`, { auth: false }),
+    initialData: initial ?? undefined,
+    staleTime: 60_000,
     retry: false,
   });
   const a = query.data?.article;

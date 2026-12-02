@@ -1,3 +1,4 @@
+import { pageSeo } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -17,9 +18,17 @@ import { usePublicMentions } from "@/lib/candidatures";
 import { LEVELS, semesterLabel, semesterOf } from "@/lib/cursus";
 import { MoocCard, MoocCardSkeleton, UrMark, mediaUrl } from "@/components/online/mooc-card";
 import { BecomeStudentBanner, CursusMonthsCatalog, useCursusAccess } from "@/components/online/cursus-online";
+import { isUniversityQuery } from "@/lib/fuzzy";
 
 export const Route = createFileRoute("/online/")({
-  head: () => ({ meta: [{ title: "UR Online — Cours en ligne de l'Université Références" }] }),
+  head: () => {
+    const seo = pageSeo({
+      path: "/online",
+      title: "UR Online — Cours en ligne de l'Université Références",
+      description: "Cours en ligne de l'Université Références (University Référence) : cursus universitaire en Informatique, Gestion et Anglais, et cours certifiants ouverts à tous, à suivre à votre rythme.",
+    });
+    return { meta: seo.meta, links: seo.links };
+  },
   component: OnlineHome,
 });
 
@@ -439,6 +448,32 @@ function OnlineHome() {
           {/* Résultats */}
           <div className="space-y-6">
             {kind === "UNIVERSITY" && !access.isStudent && <BecomeStudentBanner />}
+            {/* Recherche du nom de l'université (même mal orthographié) : lien vers le site officiel */}
+            {submitted && isUniversityQuery(submitted) && (
+              <div className="flex flex-col gap-3 rounded-xl border border-online/30 bg-online/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-3">
+                  <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-online" />
+                  <p className="text-sm">
+                    Vous cherchez l'<strong>Université Références</strong> (University Référence) ? Formations, admissions et contact sont sur le site officiel.
+                  </p>
+                </div>
+                <div className="flex shrink-0 gap-2">
+                  <Link to="/" hash="formations" className="rounded-lg bg-online px-3 py-2 text-xs font-semibold text-white hover:opacity-90">Formations</Link>
+                  <Link to="/" hash="admissions" className="rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-accent">Admissions</Link>
+                </div>
+              </div>
+            )}
+            {/* Résultats trouvés malgré une faute de frappe, ou recherche corrigée proposée */}
+            {submitted && catalog.data?.fuzzy && catalog.data.suggestion && (
+              <p className="text-sm text-muted-foreground">
+                {results.length ? "Résultats approchés pour" : "Aucun résultat pour"} « {submitted} ». Essayez{" "}
+                <button
+                  type="button"
+                  onClick={() => { setQ(catalog.data!.suggestion!); setSubmitted(catalog.data!.suggestion!); }}
+                  className="font-semibold text-online hover:underline"
+                >« {catalog.data.suggestion} »</button>
+              </p>
+            )}
             {catalog.isLoading ? (
               <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <MoocCardSkeleton key={i} />)}</div>
             ) : catalog.isError ? (

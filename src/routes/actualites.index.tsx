@@ -6,15 +6,26 @@ import type { NewsPage } from "@/lib/news";
 import type { UniversityEvent } from "@/lib/events";
 import { EventCard, Eyebrow, SITE_FONTS, SitePage, UI, serif } from "@/components/site-layout";
 import { FeaturedNews, NewsCard, NewsRow } from "@/components/news-cards";
+import { pageSeo } from "@/lib/seo";
 
 export const Route = createFileRoute("/actualites/")({
-  head: () => ({
-    meta: [
-      { title: "Actualités — Université Références" },
-      { name: "description", content: "Annonces officielles, événements, conférences, soutenances, publications scientifiques et vie de l'Université Références." },
-    ],
-    links: [{ rel: "stylesheet", href: SITE_FONTS }, { rel: "canonical", href: "https://univreference.com/actualites" }],
-  }),
+  head: () => {
+    const seo = pageSeo({
+      path: "/actualites",
+      title: "Actualités et événements — Université Références",
+      description: "Annonces officielles, événements, conférences, soutenances, publications scientifiques et vie de l'Université Références (University Référence) à Antananarivo.",
+    });
+    return { meta: seo.meta, links: [{ rel: "stylesheet", href: SITE_FONTS }, ...seo.links] };
+  },
+  // Actualités chargées côté serveur : leurs titres figurent dans la page lue par Google.
+  loader: async () => {
+    try {
+      return await Promise.race([
+        api<NewsPage>("/news/public", { auth: false }),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
+      ]);
+    } catch { return null; }
+  },
   component: NewsHome,
 });
 
@@ -31,9 +42,11 @@ function Section({ id, eyebrow, title, alt = false, children }: { id: string; ey
 }
 
 function NewsHome() {
+  const initial = Route.useLoaderData();
   const page = useQuery({
     queryKey: ["news", "public"],
     queryFn: () => api<NewsPage>("/news/public", { auth: false }),
+    initialData: initial ?? undefined,
     staleTime: 60_000,
   });
   const events = useQuery({

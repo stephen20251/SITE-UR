@@ -1,6 +1,7 @@
 import { prisma } from '../../database/prisma.js';
 import { HttpError } from '../../utils/asyncHandler.js';
 import { uniqueSlug } from '../../utils/slug.js';
+import { fuzzyScore, searchTerms, suggestQuery, wordsWhere } from '../../utils/search.js';
 import { broadcast } from '../../realtime/events.js';
 import { getCourseOwned, isSuperAdmin } from './online.guards.js';
 import { ratingsForCourses, ratingSummary } from './reviews.service.js';
@@ -138,13 +139,47 @@ export async function createCourse(teacherId, input) {
   return course;
 }
 
-export async function listPublished({ page, limit, q, categoryId, sort = 'recent', level, free, minRating, kind, cursusLevel, mentionId }) {
+// Catalogue avec recherche tolérante : mots dans n'importe quel ordre, accents et
+// majuscules ignorés ; sans résultat exact, on cherche avec les fautes de frappe et
+// on propose la recherche corrigée (« suggestion »).
+export async function listPublished(params) {
+  const { q } = params;
+  const terms = q ? searchTerms(q) : null;
+  const exact = await listPublishedWhere(params, terms);
+  if (exact.total > 0 || !terms?.words.length) return exact;
+
+  const base = catalogueWhere(params, null);
+  const pool = await prisma.onlineCourse.findMany({
+    where: base, select: { id: true, title: true, subtitle: true, description: true }, take: 800,
+  });
+  const scored = pool
+    .map((c) => ({ id: c.id, score: fuzzyScore(terms.words, `${c.title} ${c.subtitle ?? ''} ${(c.description ?? '').slice(0, 600)}`) }))
+    .filter((x) => x.score === terms.words.length);
+  const suggestion = suggestQuery(terms.words, pool.map((c) => `${c.title} ${c.subtitle ?? ''}`));
+  if (!scored.length) return { ...exact, fuzzy: true, suggestion };
+
+  const page = Number(params.page) || 1;
+  const limit = Number(params.limit) || 24;
+  const ids = scored.map((x) => x.id);
+  let rows = await withRatings(await prisma.onlineCourse.findMany({ where: { id: { in: ids } }, select: courseCard }));
+  if (params.minRating != null) rows = rows.filter((c) => (c.ratingAvg ?? 0) >= params.minRating);
+  const order = new Map(ids.map((id, i) => [id, i]));
+  rows.sort((a, b) => order.get(a.id) - order.get(b.id));
+  return { items: rows.slice((page - 1) * limit, page * limit), total: rows.length, page, limit, fuzzy: true, suggestion };
+}
+
+function catalogueWhere({ categoryId, level, free, kind, cursusLevel, mentionId }, terms) {
   // Catalogue en deux parties, ouvertes à tous : cours certifiants et cursus
   // universitaire. kind = ALL pour tout afficher (par défaut : certifiants).
   const kinds = kind === 'ALL' ? ['UNIVERSITY', 'CERTIFYING', 'BOTH']
     : kind === 'UNIVERSITY' ? CURSUS_KINDS
     : CERTIFYING_KINDS;
-  const where = {
+  // Recherche : chaque mot doit figurer dans le titre, le sous-titre ou la description.
+  // Une recherche du seul nom de l'université (« University Référence ») montre tout.
+  const text = !terms ? [] : terms.words.length
+    ? wordsWhere(terms.words, ['title', 'subtitle', 'description'])
+    : terms.nameOnly ? [] : wordsWhere([terms.raw], ['title', 'description']);
+  return {
     status: 'PUBLISHED',
     courseKind: { in: kinds },
     ...(cursusLevel && { cursusLevel }),
@@ -152,15 +187,14 @@ export async function listPublished({ page, limit, q, categoryId, sort = 'recent
     ...(categoryId && { categoryId }),
     ...(level && { level }),
     ...(free === true && { OR: [{ price: 0 }, { price: null }] }),
-    ...(q && {
-      AND: [{
-        OR: [
-          { title: { contains: q } },
-          { description: { contains: q } },
-        ],
-      }],
-    }),
+    ...(text.length && { AND: text }),
   };
+}
+
+async function listPublishedWhere(params, terms) {
+  const { page, limit, sort = 'recent', minRating, kind } = params;
+  const kinds = kind === 'UNIVERSITY' ? CURSUS_KINDS : null;
+  const where = catalogueWhere(params, terms);
 
   // "popular" and "recent" sort at the DB level; "rating" (and any minRating
   // filter) needs the computed average, so those are resolved in JS after

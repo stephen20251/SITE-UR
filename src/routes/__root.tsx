@@ -65,8 +65,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:site_name", content: "Université Références" },
       { property: "og:locale", content: "fr_FR" },
       { property: "og:image", content: `${SITE_URL}/images/partage.jpg` },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: `${SITE_URL}/images/partage.jpg` },
       { name: "theme-color", content: "#3b2d8f" },

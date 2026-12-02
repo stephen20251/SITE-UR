@@ -65,6 +65,8 @@ export type CourseCard = CursusFields & {
 };
 
 export type Paginated<T> = { items: T[]; total: number; page: number; limit: number };
+// Catalogue : fuzzy = résultats trouvés malgré une faute de frappe ; suggestion = recherche corrigée.
+export type CatalogueResult = Paginated<CourseCard> & { fuzzy?: boolean; suggestion?: string | null };
 
 export type LessonFile = {
   id: string;
@@ -449,7 +451,7 @@ export function usePublicCourses(filters: CatalogueFilters | string, opts: QOpts
   const f: CatalogueFilters = typeof filters === "string" ? { q: filters } : filters;
   return useQuery({
     queryKey: ["online", "public-courses", f],
-    queryFn: () => api<{ items: CourseCard[]; total: number; page: number; limit: number }>(`/online/public/courses?${catalogueQS(f, { limit: f.limit ?? 24 })}`, { auth: false }),
+    queryFn: () => api<CatalogueResult>(`/online/public/courses?${catalogueQS(f, { limit: f.limit ?? 24 })}`, { auth: false }),
     enabled: opts.enabled ?? true,
     staleTime: 60_000,
   });
@@ -496,7 +498,7 @@ export function useCourses(filters: CatalogueFilters | string, opts: QOpts = {})
   const f: CatalogueFilters = typeof filters === "string" ? { q: filters } : filters;
   return useQuery({
     queryKey: [...qk.courses(f.q), f],
-    queryFn: () => api<Paginated<CourseCard>>(`/online/courses?${catalogueQS(f, { limit: f.limit ?? 50 })}`),
+    queryFn: () => api<CatalogueResult>(`/online/courses?${catalogueQS(f, { limit: f.limit ?? 50 })}`),
     enabled: opts.enabled ?? true,
   });
 }

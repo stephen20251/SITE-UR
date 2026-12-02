@@ -20,6 +20,7 @@ import { requireSystemRole } from '../../middlewares/rbac.js';
 import { asyncHandler, HttpError } from '../../utils/asyncHandler.js';
 import { uniqueSlug } from '../../utils/slug.js';
 import { uploadsPath, fileFromUploadUrl } from '../../config/paths.js';
+import { searchTerms, wordsWhere } from '../../utils/search.js';
 
 const r = Router();
 const UPLOAD_DIR = uploadsPath('news');
@@ -142,7 +143,11 @@ r.get('/public/archives', asyncHandler(async (req, res) => {
   const and = [];
   if (year) and.push({ publishedAt: { gte: new Date(Date.UTC(year, 0, 1)), lt: new Date(Date.UTC(year + 1, 0, 1)) } });
   if (CATEGORIES.includes(req.query.category)) and.push({ category: req.query.category });
-  if (q) and.push({ OR: [{ title: { contains: q } }, { excerpt: { contains: q } }] });
+  // Recherche tolérante : chaque mot (accents et majuscules ignorés), dans n'importe quel ordre
+  if (q) {
+    const words = searchTerms(q).words;
+    and.push(...(words.length ? wordsWhere(words, ['title', 'excerpt', 'body']) : [{ OR: [{ title: { contains: q } }, { excerpt: { contains: q } }] }]));
+  }
   const where = { ...archivedWhere(now), ...(and.length && { AND: and }) };
   const [items, total, dates] = await Promise.all([
     prisma.newsArticle.findMany({ where, orderBy: { publishedAt: 'desc' }, select: SUMMARY, skip: (page - 1) * limit, take: limit }),

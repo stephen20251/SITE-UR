@@ -1,3 +1,4 @@
+import { pageSeo } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
@@ -8,13 +9,14 @@ import { Eyebrow, SITE_FONTS, SitePage, UI, serif } from "@/components/site-layo
 import { NewsRow } from "@/components/news-cards";
 
 export const Route = createFileRoute("/actualites/archives")({
-  head: () => ({
-    meta: [
-      { title: "Archives des actualités — Université Références" },
-      { name: "description", content: "Toutes les anciennes publications de l'Université Références." },
-    ],
-    links: [{ rel: "stylesheet", href: SITE_FONTS }],
-  }),
+  head: () => {
+    const seo = pageSeo({
+      path: "/actualites/archives",
+      title: "Archives des actualités — Université Références",
+      description: "Toutes les anciennes publications de l'Université Références : annonces, événements, conférences et résultats, classés par année.",
+    });
+    return { meta: seo.meta, links: [{ rel: "stylesheet", href: SITE_FONTS }, ...seo.links] };
+  },
   component: ArchivesPage,
 });
 

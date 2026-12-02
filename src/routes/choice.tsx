@@ -1,12 +1,13 @@
+import { pageSeo } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Building2, MonitorPlay } from "lucide-react";
 import { LogoMark, SITE_FONTS, serif, useSiteTheme } from "@/components/site-layout";
 
 export const Route = createFileRoute("/choice")({
-  head: () => ({
-    meta: [{ title: "Espace numérique — Université Références" }],
-    links: [{ rel: "stylesheet", href: SITE_FONTS }],
-  }),
+  head: () => {
+    const seo = pageSeo({ path: "/choice", title: "Espace numérique — Université Références", description: "Accédez à l'espace université ou aux cours en ligne de l'Université Références." });
+    return { meta: seo.meta, links: [{ rel: "stylesheet", href: SITE_FONTS }, ...seo.links] };
+  },
   component: Choice,
 });
 

@@ -1,3 +1,4 @@
+import { pageSeo } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { BookOpenCheck, GraduationCap, Loader2 } from "lucide-react";
@@ -9,7 +10,7 @@ import { PasswordInput } from "@/components/form-fields";
 import { serif } from "@/components/site-layout";
 
 export const Route = createFileRoute("/online/register")({
-  head: () => ({ meta: [{ title: "Créer un compte — Cours en ligne — Université Références" }] }),
+  head: () => pageSeo({ path: "/online/register", title: "Créer un compte — Cours en ligne — Université Références", description: "Créez gratuitement votre compte pour suivre les cours en ligne de l'Université Références." }),
   component: Register,
 });
 
